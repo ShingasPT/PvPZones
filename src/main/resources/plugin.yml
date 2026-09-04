@@ -1,0 +1,8 @@
+name: PvPZones
+version: '${version}'
+main: me.shingas.pvpZones.PvPZones
+api-version: '26.2'
+load: POSTWORLD
+folia-supported: true
+description: PvP zone creation, enter/leave effects and claim/command blocking inside zones.
+softdepend: [ "GriefPrevention" ]

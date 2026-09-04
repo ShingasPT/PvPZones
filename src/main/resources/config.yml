@@ -1,0 +1,18 @@
+Prefix: "<dark_gray>[</dark_gray><yellow>PvPZones<dark_gray>]</dark_gray>"
+
+PVPBlockCommands: # Block commands in PVPZones
+  # - home Players cannot run /home
+  - home
+  - pvp
+  - spawn
+
+messages:
+  zone-usage:
+    - "<gold>/pvpzone create <id> <x1> <z1> <x2> <z2>"
+    - "<gold>/pvpzone delete <id>"
+    - "<gold>/pvpzone list"
+  zone-exists: "<red>A PvP zone with that id already exists."
+  zone-removed: "<green>Deleted PvP zone <yellow><id>"
+  zone-unknown: "<red>That PvP zone does not exist."
+  no-zones: "<red>No PvP zones have been created."
+  not-allowed: "<prefix> <red>You cannot claim here.</red>"
