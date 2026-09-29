@@ -24,10 +24,14 @@ public class PVPZoneCommand implements BasicCommand {
         this.manager = manager;
     }
 
+    private String msg(String key, String fallback) {
+        return plugin.getConfig().getString("messages." + key, fallback);
+    }
+
     @Override
     public void execute(CommandSourceStack source, String[] args) {
         if (!(source.getSender() instanceof Player player)) {
-            source.getSender().sendMessage(MM.mm("<red>Only players can use this command."));
+            source.getSender().sendMessage(MM.mm(msg("players-only", "<prefix> <red>Only players can use this command.")));
             return;
         }
 
@@ -48,15 +52,14 @@ public class PVPZoneCommand implements BasicCommand {
 
     private void handleCreate(Player player, String[] args) {
         if (args.length != 6) {
-            List<String> usages = plugin.getConfig().getStringList("messages.zone-usage");
-            player.sendMessage(MM.mm(usages.getFirst()));
+            player.sendMessage(MM.mm(msg("zone-invalid-args", "<prefix> <red>Usage: <gold>/pvpzone create <id> <x1> <z1> <x2> <z2>")));
             return;
         }
 
         String id = args[1].toLowerCase(Locale.ROOT);
 
         if (manager.hasZone(id)) {
-            player.sendMessage(MM.mm(plugin.getConfig().getString("messages.zone-exists")));
+            player.sendMessage(MM.mm(msg("zone-exists", "<prefix> <red>A PvP zone with that id already exists.")));
             return;
         }
 
@@ -71,7 +74,7 @@ public class PVPZoneCommand implements BasicCommand {
             x2 = Integer.parseInt(args[4]);
             z2 = Integer.parseInt(args[5]);
         } catch (NumberFormatException ex) {
-            player.sendMessage(MM.mm("<red>X and Z values must be valid integers."));
+            player.sendMessage(MM.mm(msg("zone-invalid-numbers", "<prefix> <red>X and Z values must be valid integers.")));
             return;
         }
 
@@ -90,48 +93,57 @@ public class PVPZoneCommand implements BasicCommand {
         manager.addZone(id, zone);
 
         player.sendMessage(MM.mm(
-        "<green>Created PvP zone <yellow>" + id +
-             "<green> in world <yellow>" + world.getName() +
-             "<green> from <yellow>(" + x1 + ", " + z1 + ")" +
-             "<green> to <yellow>(" + x2 + ", " + z2 + ")"
+                msg("zone-created", "<prefix> <green>Created PvP zone <yellow><id>"),
+                Placeholder.parsed("id", id),
+                Placeholder.parsed("world", world.getName()),
+                Placeholder.parsed("x1", String.valueOf(zone.getMinX())),
+                Placeholder.parsed("z1", String.valueOf(zone.getMinZ())),
+                Placeholder.parsed("x2", String.valueOf(zone.getMaxX())),
+                Placeholder.parsed("z2", String.valueOf(zone.getMaxZ()))
         ));
     }
 
     private void handleDelete(Player player, String[] args) {
         if (args.length != 2) {
-            List<String> usages = plugin.getConfig().getStringList("messages.zone-usage");
-            player.sendMessage(MM.mm(usages.get(1)));
+            sendUsage(player);
             return;
         }
 
         String id = args[1].toLowerCase(Locale.ROOT);
 
         if (!manager.hasZone(id)) {
-            String msg = plugin.getConfig().getString("messages.zone-unknown");
-            player.sendMessage(MM.mm(msg, Placeholder.parsed("id", id)));
+            player.sendMessage(MM.mm(
+                    msg("zone-unknown", "<prefix> <red>That PvP zone does not exist."),
+                    Placeholder.parsed("id", id)
+            ));
             return;
         }
 
         manager.removeZone(id);
-        String msg = plugin.getConfig().getString("messages.zone-removed");
-        player.sendMessage(MM.mm(msg, Placeholder.parsed("id", id)));
+        player.sendMessage(MM.mm(
+                msg("zone-removed", "<prefix> <green>Deleted PvP zone <yellow><id>"),
+                Placeholder.parsed("id", id)
+        ));
     }
 
     private void handleList(Player player) {
         if (manager.getZones().isEmpty()) {
-            player.sendMessage(MM.mm(plugin.getConfig().getString("messages.no-zones")));
+            player.sendMessage(MM.mm(msg("no-zones", "<prefix> <red>No PvP zones have been created.")));
             return;
         }
 
-        player.sendMessage(MM.mm("<gold>PvP Zones:"));
-        manager.getZones().forEach((id, zone) -> {
-            player.sendMessage(MM.mm(
-                    "<yellow>- " + id +
-                            " <gray>[" + zone.getWorld() + "] " +
-                            "<white>X: " + zone.getMinX() + " -> " + zone.getMaxX() +
-                            " <white>Z: " + zone.getMinZ() + " -> " + zone.getMaxZ()
-            ));
-        });
+        player.sendMessage(MM.mm(msg("zone-list-header", "<prefix> <gold>PvP Zones:")));
+        manager.getZones().forEach((id, zone) ->
+                player.sendMessage(MM.mm(
+                        msg("zone-list-entry", "<prefix><yellow><id> <gray>[<world>] <white>X: <minX> -> <maxX> <white>Z: <minZ> -> <maxZ>"),
+                        Placeholder.parsed("id", id),
+                        Placeholder.parsed("world", zone.getWorld()),
+                        Placeholder.parsed("minX", String.valueOf(zone.getMinX())),
+                        Placeholder.parsed("maxX", String.valueOf(zone.getMaxX())),
+                        Placeholder.parsed("minZ", String.valueOf(zone.getMinZ())),
+                        Placeholder.parsed("maxZ", String.valueOf(zone.getMaxZ()))
+                ))
+        );
     }
 
     private void sendUsage(Player player) {

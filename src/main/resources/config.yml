@@ -1,18 +1,33 @@
-Prefix: "<dark_gray>[</dark_gray><yellow>PvPZones<dark_gray>]</dark_gray>"
-
 PVPBlockCommands: # Block commands in PVPZones
-  # - home Players cannot run /home
+  # Players cannot run /home
+  # - home
   - home
   - pvp
   - spawn
 
+# Should players be able to claim land inside PvP zones?
+# false = claiming is blocked inside zones (golden shovel, /claim, /trust, ...)
+# true  = claiming is allowed inside zones
+# Only applies while GriefPrevention is installed and enabled.
+ClaimInPVPZones: false
+
 messages:
+  # <prefix> is replaced with the plugin prefix
+  # <id>, <world>, <x1>, <z1>, <x2>, <z2>, <minX>, <maxX>, <minZ>, <maxZ> are placeholders
+
+  players-only: "<prefix> <red>Only players can use this command."
   zone-usage:
     - "<gold>/pvpzone create <id> <x1> <z1> <x2> <z2>"
     - "<gold>/pvpzone delete <id>"
     - "<gold>/pvpzone list"
-  zone-exists: "<red>A PvP zone with that id already exists."
-  zone-removed: "<green>Deleted PvP zone <yellow><id>"
-  zone-unknown: "<red>That PvP zone does not exist."
-  no-zones: "<red>No PvP zones have been created."
-  not-allowed: "<prefix> <red>You cannot claim here.</red>"
+  zone-invalid-args: "<prefix> <red>Usage: <gold>/pvpzone create <id> <x1> <z1> <x2> <z2>"
+  zone-invalid-numbers: "<prefix> <red>X and Z values must be valid integers."
+  zone-created: "<prefix> <green>Created PvP zone <yellow><id> <green>in world <yellow><world> <green>from <yellow>(<x1>, <z1>) <green>to <yellow>(<x2>, <z2>)"
+  zone-exists: "<prefix> <red>A PvP zone with that id already exists."
+  zone-removed: "<prefix> <green>Deleted PvP zone <yellow><id>"
+  zone-unknown: "<prefix> <red>That PvP zone does not exist."
+  no-zones: "<prefix> <red>No PvP zones have been created."
+  zone-list-header: "<prefix> <gold>PvP Zones:"
+  zone-list-entry: "<prefix><yellow><id> <gray>[<world>] <white>X: <minX> -> <maxX> <white>Z: <minZ> -> <maxZ>"
+
+  claim-not-allowed: "<prefix> <red>You cannot claim here."
