@@ -40,6 +40,8 @@ GriefPrevention is declared as a soft dependency.
 
 This allows PvPZones to interact with claim-related mechanics when GriefPrevention is installed without making it a hard requirement for the plugin itself.
 
+Integration is name-based rather than API-based: `ClaimBlockListener` checks whether the plugin is enabled, then blocks a fixed set of claim commands (`/claim`, `/trust`, `/expandclaim`, and similar) and golden-shovel block interactions while a player stands inside a PvP zone. No GriefPrevention classes are referenced, so the JAR stays free of that dependency. Claiming inside zones is controlled by the `ClaimInPVPZones` config option.
+
 ## Configuration
 
 PvPZones provides a `config.yml` for configuring plugin behaviour.
@@ -68,14 +70,29 @@ The project separates:
 - Scheduled tasks
 - Utility logic
 
+## Dependencies
+
+PvPZones has a deliberately minimal dependency footprint: **only the Paper API** is declared.
+
+| Scope | Dependency | Version | Notes |
+|---|---|---|---|
+| Compile-only | `io.papermc.paper:paper-api` | `26.2.build.+` | Provided by the server; nothing is shaded or downloaded |
+
+There are no `implementation` dependencies, no `libraries:` block in `plugin.yml`, and no Shadow plugin. The produced JAR contains only the plugin's own classes.
+
+### Notes on undeclared libraries
+
+- **Gson** is imported by `managers/PVPZoneManager` for zone serialization, but it is **not** declared as a direct dependency. It resolves transitively through `paper-api` and is supplied by the server at runtime. Add `compileOnly("com.google.code.gson:gson:2.14.0")` if you want the dependency to be explicit.
+- **GriefPrevention** is declared `softdepend` in `plugin.yml` but is *not* a Gradle dependency, and it does not need to be. `listeners/ClaimBlockListener` detects GriefPrevention by name (`Bukkit.getPluginManager().isPluginEnabled("GriefPrevention")`) and blocks claim commands/tools by string and material matching, so the plugin compiles and runs without GriefPrevention on the classpath. The soft dependency exists purely for load ordering.
+
 ## Requirements
 
 - Minecraft/Paper 26.2
-- Java
+- Java 25
 
-GriefPrevention is an optional soft dependency.
+No database is required. GriefPrevention is an optional soft dependency.
 
-The plugin declares Folia support.
+The plugin declares Folia support and loads `POSTWORLD`.
 
 ## Building
 
